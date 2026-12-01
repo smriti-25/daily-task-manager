@@ -2,7 +2,6 @@
 import json
 import os
 
-
 FILE_NAME = "tasks.json"
 
 
@@ -26,7 +25,26 @@ def show_menu():
     print("2. View Tasks")
     print("3. Complete Task")
     print("4. Delete Task")
-    print("5. Exit")
+    print("5. Task Statistics")
+    print("6. Exit")
+
+
+def show_statistics(tasks):
+    total_tasks = len(tasks)
+    completed_tasks = sum(1 for task in tasks if task["completed"])
+    pending_tasks = total_tasks - completed_tasks
+
+    if total_tasks > 0:
+        percentage = (completed_tasks / total_tasks) * 100
+    else:
+        percentage = 0
+
+    print("\n========== TASK STATISTICS ==========")
+    print(f"Total Tasks: {total_tasks}")
+    print(f"Completed Tasks: {completed_tasks}")
+    print(f"Pending Tasks: {pending_tasks}")
+    print(f"Completion Percentage: {percentage:.2f}%")
+    print("=====================================")
 
 
 def main():
@@ -34,17 +52,11 @@ def main():
 
     while True:
         show_menu()
-
         choice = input("\nEnter your choice: ")
 
         if choice == "1":
             task = input("Enter your task: ")
-
-            tasks.append({
-                "name": task,
-                "completed": False
-            })
-
+            tasks.append({"name": task, "completed": False})
             save_tasks(tasks)
             print("Task added successfully!")
 
@@ -53,7 +65,6 @@ def main():
                 print("No tasks available.")
             else:
                 print("\nYour Tasks:")
-
                 for i, task in enumerate(tasks, start=1):
                     status = "Completed" if task["completed"] else "Pending"
                     print(f"{i}. {task['name']} - {status}")
@@ -99,6 +110,9 @@ def main():
                     print("Please enter a valid number.")
 
         elif choice == "5":
+            show_statistics(tasks)
+
+        elif choice == "6":
             print("Thank you for using Daily Task Manager!")
             break
 
