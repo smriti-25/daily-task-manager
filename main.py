@@ -1,4 +1,23 @@
 
+import json
+import os
+
+
+FILE_NAME = "tasks.json"
+
+
+def load_tasks():
+    if os.path.exists(FILE_NAME):
+        with open(FILE_NAME, "r") as file:
+            return json.load(file)
+    return []
+
+
+def save_tasks(tasks):
+    with open(FILE_NAME, "w") as file:
+        json.dump(tasks, file, indent=4)
+
+
 def show_menu():
     print("\n================================")
     print("       DAILY TASK MANAGER")
@@ -11,7 +30,7 @@ def show_menu():
 
 
 def main():
-    tasks = []
+    tasks = load_tasks()
 
     while True:
         show_menu()
@@ -20,7 +39,13 @@ def main():
 
         if choice == "1":
             task = input("Enter your task: ")
-            tasks.append({"name": task, "completed": False})
+
+            tasks.append({
+                "name": task,
+                "completed": False
+            })
+
+            save_tasks(tasks)
             print("Task added successfully!")
 
         elif choice == "2":
@@ -28,6 +53,7 @@ def main():
                 print("No tasks available.")
             else:
                 print("\nYour Tasks:")
+
                 for i, task in enumerate(tasks, start=1):
                     status = "Completed" if task["completed"] else "Pending"
                     print(f"{i}. {task['name']} - {status}")
@@ -44,6 +70,7 @@ def main():
 
                     if 1 <= task_number <= len(tasks):
                         tasks[task_number - 1]["completed"] = True
+                        save_tasks(tasks)
                         print("Task marked as completed!")
                     else:
                         print("Invalid task number.")
@@ -63,6 +90,7 @@ def main():
 
                     if 1 <= task_number <= len(tasks):
                         deleted_task = tasks.pop(task_number - 1)
+                        save_tasks(tasks)
                         print(f"Task '{deleted_task['name']}' deleted successfully!")
                     else:
                         print("Invalid task number.")
