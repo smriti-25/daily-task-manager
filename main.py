@@ -6,7 +6,8 @@ def show_menu():
     print("1. Add Task")
     print("2. View Tasks")
     print("3. Complete Task")
-    print("4. Exit")
+    print("4. Delete Task")
+    print("5. Exit")
 
 
 def main():
@@ -51,6 +52,25 @@ def main():
                     print("Please enter a valid number.")
 
         elif choice == "4":
+            if len(tasks) == 0:
+                print("No tasks available.")
+            else:
+                for i, task in enumerate(tasks, start=1):
+                    print(f"{i}. {task['name']}")
+
+                try:
+                    task_number = int(input("Enter task number to delete: "))
+
+                    if 1 <= task_number <= len(tasks):
+                        deleted_task = tasks.pop(task_number - 1)
+                        print(f"Task '{deleted_task['name']}' deleted successfully!")
+                    else:
+                        print("Invalid task number.")
+
+                except ValueError:
+                    print("Please enter a valid number.")
+
+        elif choice == "5":
             print("Thank you for using Daily Task Manager!")
             break
 
