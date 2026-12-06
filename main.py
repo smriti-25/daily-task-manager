@@ -1,6 +1,7 @@
 
 import json
 import os
+from datetime import datetime
 
 FILE_NAME = "tasks.json"
 
@@ -15,6 +16,20 @@ def load_tasks():
 def save_tasks(tasks):
     with open(FILE_NAME, "w") as file:
         json.dump(tasks, file, indent=4)
+
+
+def get_deadline():
+    while True:
+        deadline = input("Enter deadline (YYYY-MM-DD) or press Enter to skip: ")
+
+        if deadline == "":
+            return ""
+
+        try:
+            datetime.strptime(deadline, "%Y-%m-%d")
+            return deadline
+        except ValueError:
+            print("Invalid date. Please use YYYY-MM-DD format.")
 
 
 def show_menu():
@@ -34,10 +49,7 @@ def show_statistics(tasks):
     completed_tasks = sum(1 for task in tasks if task["completed"])
     pending_tasks = total_tasks - completed_tasks
 
-    if total_tasks > 0:
-        percentage = (completed_tasks / total_tasks) * 100
-    else:
-        percentage = 0
+    percentage = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
 
     print("\n========== TASK STATISTICS ==========")
     print(f"Total Tasks: {total_tasks}")
@@ -55,22 +67,38 @@ def main():
         choice = input("\nEnter your choice: ")
 
         if choice == "1":
-            task = input("Enter your task: ")
-            tasks.append({"name": task, "completed": False})
+            task_name = input("Enter your task: ")
+            deadline = get_deadline()
+
+            tasks.append({
+                "name": task_name,
+                "completed": False,
+                "deadline": deadline
+            })
+
             save_tasks(tasks)
             print("Task added successfully!")
 
         elif choice == "2":
-            if len(tasks) == 0:
+            if not tasks:
                 print("No tasks available.")
             else:
                 print("\nYour Tasks:")
+
                 for i, task in enumerate(tasks, start=1):
                     status = "Completed" if task["completed"] else "Pending"
-                    print(f"{i}. {task['name']} - {status}")
+                    deadline = task.get("deadline", "")
+
+                    if deadline == "":
+                        deadline = "No deadline"
+
+                    print(
+                        f"{i}. {task['name']} - {status} - "
+                        f"Deadline: {deadline}"
+                    )
 
         elif choice == "3":
-            if len(tasks) == 0:
+            if not tasks:
                 print("No tasks available.")
             else:
                 for i, task in enumerate(tasks, start=1):
@@ -90,7 +118,7 @@ def main():
                     print("Please enter a valid number.")
 
         elif choice == "4":
-            if len(tasks) == 0:
+            if not tasks:
                 print("No tasks available.")
             else:
                 for i, task in enumerate(tasks, start=1):
@@ -102,7 +130,10 @@ def main():
                     if 1 <= task_number <= len(tasks):
                         deleted_task = tasks.pop(task_number - 1)
                         save_tasks(tasks)
-                        print(f"Task '{deleted_task['name']}' deleted successfully!")
+                        print(
+                            f"Task '{deleted_task['name']}' "
+                            "deleted successfully!"
+                        )
                     else:
                         print("Invalid task number.")
 
