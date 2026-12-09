@@ -63,6 +63,7 @@ def show_menu():
     print("4. Delete Task")
     print("5. Task Statistics")
     print("6. Exit")
+    print("7. Edit Task")
 
 
 def show_statistics(tasks):
@@ -81,6 +82,59 @@ def show_statistics(tasks):
     print(f"Pending Tasks: {pending_tasks}")
     print(f"Completion Percentage: {percentage:.2f}%")
     print("=====================================")
+
+
+def edit_task(tasks):
+    if not tasks:
+        print("No tasks available.")
+        return
+
+    print("\nYour Tasks:")
+    for i, task in enumerate(tasks, start=1):
+        print(f"{i}. {task['name']}")
+
+    try:
+        task_number = int(input("Enter task number to edit: "))
+
+        if 1 <= task_number <= len(tasks):
+            task = tasks[task_number - 1]
+
+            print("\nLeave a field blank to keep its current value.")
+
+            new_name = input(
+                f"Enter new task name ({task['name']}): "
+            )
+            if new_name.strip():
+                task["name"] = new_name
+
+            current_deadline = task.get("deadline", "")
+            print(f"Current deadline: {current_deadline or 'No deadline'}")
+            new_deadline = input(
+                "Enter new deadline (YYYY-MM-DD), or press Enter to keep: "
+            )
+
+            if new_deadline != "":
+                try:
+                    datetime.strptime(new_deadline, "%Y-%m-%d")
+                    task["deadline"] = new_deadline
+                except ValueError:
+                    print("Invalid date. Keeping the previous deadline.")
+
+            print(f"Current priority: {task.get('priority', 'Medium')}")
+            print("Update priority? (y/n)")
+            update_priority = input("Enter choice: ").lower()
+
+            if update_priority == "y":
+                task["priority"] = get_priority()
+
+            save_tasks(tasks)
+            print("Task updated successfully!")
+
+        else:
+            print("Invalid task number.")
+
+    except ValueError:
+        print("Please enter a valid number.")
 
 
 def main():
@@ -177,6 +231,9 @@ def main():
         elif choice == "6":
             print("Thank you for using Daily Task Manager!")
             break
+
+        elif choice == "7":
+            edit_task(tasks)
 
         else:
             print("Invalid choice. Please try again.")
