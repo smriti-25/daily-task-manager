@@ -20,7 +20,9 @@ def save_tasks(tasks):
 
 def get_deadline():
     while True:
-        deadline = input("Enter deadline (YYYY-MM-DD) or press Enter to skip: ")
+        deadline = input(
+            "Enter deadline (YYYY-MM-DD) or press Enter to skip: "
+        )
 
         if deadline == "":
             return ""
@@ -30,6 +32,25 @@ def get_deadline():
             return deadline
         except ValueError:
             print("Invalid date. Please use YYYY-MM-DD format.")
+
+
+def get_priority():
+    while True:
+        print("\nSelect Task Priority:")
+        print("1. High")
+        print("2. Medium")
+        print("3. Low")
+
+        choice = input("Enter priority choice: ")
+
+        if choice == "1":
+            return "High"
+        elif choice == "2":
+            return "Medium"
+        elif choice == "3":
+            return "Low"
+        else:
+            print("Invalid choice. Please select 1, 2, or 3.")
 
 
 def show_menu():
@@ -49,7 +70,10 @@ def show_statistics(tasks):
     completed_tasks = sum(1 for task in tasks if task["completed"])
     pending_tasks = total_tasks - completed_tasks
 
-    percentage = (completed_tasks / total_tasks * 100) if total_tasks > 0 else 0
+    percentage = (
+        completed_tasks / total_tasks * 100
+        if total_tasks > 0 else 0
+    )
 
     print("\n========== TASK STATISTICS ==========")
     print(f"Total Tasks: {total_tasks}")
@@ -69,11 +93,13 @@ def main():
         if choice == "1":
             task_name = input("Enter your task: ")
             deadline = get_deadline()
+            priority = get_priority()
 
             tasks.append({
                 "name": task_name,
                 "completed": False,
-                "deadline": deadline
+                "deadline": deadline,
+                "priority": priority
             })
 
             save_tasks(tasks)
@@ -86,15 +112,16 @@ def main():
                 print("\nYour Tasks:")
 
                 for i, task in enumerate(tasks, start=1):
-                    status = "Completed" if task["completed"] else "Pending"
-                    deadline = task.get("deadline", "")
-
-                    if deadline == "":
-                        deadline = "No deadline"
+                    status = (
+                        "Completed" if task["completed"] else "Pending"
+                    )
+                    deadline = task.get("deadline", "") or "No deadline"
+                    priority = task.get("priority", "Medium")
 
                     print(
-                        f"{i}. {task['name']} - {status} - "
-                        f"Deadline: {deadline}"
+                        f"{i}. {task['name']} - {status} "
+                        f"- Deadline: {deadline} "
+                        f"- Priority: {priority}"
                     )
 
         elif choice == "3":
@@ -105,7 +132,9 @@ def main():
                     print(f"{i}. {task['name']}")
 
                 try:
-                    task_number = int(input("Enter task number to complete: "))
+                    task_number = int(
+                        input("Enter task number to complete: ")
+                    )
 
                     if 1 <= task_number <= len(tasks):
                         tasks[task_number - 1]["completed"] = True
@@ -125,7 +154,9 @@ def main():
                     print(f"{i}. {task['name']}")
 
                 try:
-                    task_number = int(input("Enter task number to delete: "))
+                    task_number = int(
+                        input("Enter task number to delete: ")
+                    )
 
                     if 1 <= task_number <= len(tasks):
                         deleted_task = tasks.pop(task_number - 1)
