@@ -64,6 +64,7 @@ def show_menu():
     print("5. Task Statistics")
     print("6. Exit")
     print("7. Edit Task")
+    print("8. Search Task")
 
 
 def show_statistics(tasks):
@@ -135,6 +136,45 @@ def edit_task(tasks):
 
     except ValueError:
         print("Please enter a valid number.")
+
+
+def search_tasks(tasks):
+    if not tasks:
+        print("No tasks available.")
+        return
+
+    search_term = input("\nEnter task name or keyword to search: ")
+    search_term = search_term.strip().lower()
+
+    if not search_term:
+        print("Please enter a search keyword.")
+        return
+
+    found_tasks = []
+
+    for i, task in enumerate(tasks, start=1):
+        if search_term in task["name"].lower():
+            found_tasks.append((i, task))
+
+    if found_tasks:
+        print("\n========== SEARCH RESULTS ==========")
+
+        for i, task in found_tasks:
+            status = "Completed" if task["completed"] else "Pending"
+            deadline = task.get("deadline", "") or "No deadline"
+            priority = task.get("priority", "Medium")
+
+            print(
+                f"{i}. {task['name']} - {status} "
+                f"- Deadline: {deadline} "
+                f"- Priority: {priority}"
+            )
+
+        print("====================================")
+        print(f"Total matching tasks: {len(found_tasks)}")
+
+    else:
+        print("No matching tasks found.")
 
 
 def main():
@@ -234,6 +274,9 @@ def main():
 
         elif choice == "7":
             edit_task(tasks)
+
+        elif choice == "8":
+            search_tasks(tasks)
 
         else:
             print("Invalid choice. Please try again.")
