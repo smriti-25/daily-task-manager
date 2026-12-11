@@ -65,6 +65,7 @@ def show_menu():
     print("6. Exit")
     print("7. Edit Task")
     print("8. Search Task")
+    print("9. Filter Tasks")
 
 
 def show_statistics(tasks):
@@ -177,6 +178,124 @@ def search_tasks(tasks):
         print("No matching tasks found.")
 
 
+def filter_tasks(tasks):
+    if not tasks:
+        print("No tasks available.")
+        return
+
+    print("\n========== FILTER TASKS ==========")
+    print("1. Filter by Status")
+    print("2. Filter by Priority")
+    print("3. Filter by Deadline")
+
+    choice = input("Choose filter type: ")
+
+    filtered_tasks = []
+
+    if choice == "1":
+        print("\n1. Pending")
+        print("2. Completed")
+
+        status_choice = input("Choose task status: ")
+
+        if status_choice == "1":
+            filtered_tasks = [
+                (i, task)
+                for i, task in enumerate(tasks, start=1)
+                if not task["completed"]
+            ]
+            filter_name = "Pending Tasks"
+
+        elif status_choice == "2":
+            filtered_tasks = [
+                (i, task)
+                for i, task in enumerate(tasks, start=1)
+                if task["completed"]
+            ]
+            filter_name = "Completed Tasks"
+
+        else:
+            print("Invalid status choice.")
+            return
+
+    elif choice == "2":
+        print("\n1. High")
+        print("2. Medium")
+        print("3. Low")
+
+        priority_choice = input("Choose task priority: ")
+
+        priorities = {
+            "1": "High",
+            "2": "Medium",
+            "3": "Low"
+        }
+
+        if priority_choice not in priorities:
+            print("Invalid priority choice.")
+            return
+
+        selected_priority = priorities[priority_choice]
+
+        filtered_tasks = [
+            (i, task)
+            for i, task in enumerate(tasks, start=1)
+            if task.get("priority", "Medium") == selected_priority
+        ]
+
+        filter_name = f"{selected_priority} Priority Tasks"
+
+    elif choice == "3":
+        print("\n1. Tasks with Deadline")
+        print("2. Tasks without Deadline")
+
+        deadline_choice = input("Choose deadline filter: ")
+
+        if deadline_choice == "1":
+            filtered_tasks = [
+                (i, task)
+                for i, task in enumerate(tasks, start=1)
+                if task.get("deadline", "")
+            ]
+            filter_name = "Tasks With Deadline"
+
+        elif deadline_choice == "2":
+            filtered_tasks = [
+                (i, task)
+                for i, task in enumerate(tasks, start=1)
+                if not task.get("deadline", "")
+            ]
+            filter_name = "Tasks Without Deadline"
+
+        else:
+            print("Invalid deadline choice.")
+            return
+
+    else:
+        print("Invalid filter choice.")
+        return
+
+    if filtered_tasks:
+        print(f"\n========== {filter_name.upper()} ==========")
+
+        for i, task in filtered_tasks:
+            status = "Completed" if task["completed"] else "Pending"
+            deadline = task.get("deadline", "") or "No deadline"
+            priority = task.get("priority", "Medium")
+
+            print(
+                f"{i}. {task['name']} - {status} "
+                f"- Deadline: {deadline} "
+                f"- Priority: {priority}"
+            )
+
+        print("====================================")
+        print(f"Total matching tasks: {len(filtered_tasks)}")
+
+    else:
+        print("No matching tasks found.")
+
+
 def main():
     tasks = load_tasks()
 
@@ -277,6 +396,9 @@ def main():
 
         elif choice == "8":
             search_tasks(tasks)
+
+        elif choice == "9":
+            filter_tasks(tasks)
 
         else:
             print("Invalid choice. Please try again.")
