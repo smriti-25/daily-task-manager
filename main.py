@@ -66,6 +66,7 @@ def show_menu():
     print("7. Edit Task")
     print("8. Search Task")
     print("9. Filter Tasks")
+    print("10. Sort Tasks")
 
 
 def show_statistics(tasks):
@@ -111,6 +112,7 @@ def edit_task(tasks):
 
             current_deadline = task.get("deadline", "")
             print(f"Current deadline: {current_deadline or 'No deadline'}")
+
             new_deadline = input(
                 "Enter new deadline (YYYY-MM-DD), or press Enter to keep: "
             )
@@ -296,6 +298,67 @@ def filter_tasks(tasks):
         print("No matching tasks found.")
 
 
+def sort_tasks(tasks):
+    if not tasks:
+        print("\nNo tasks available to sort.")
+        return
+
+    print("\n========== SORT TASKS ==========")
+    print("1. Sort by Priority (High to Low)")
+    print("2. Sort by Deadline (Earliest First)")
+    print("3. Sort by Status (Pending First)")
+
+    choice = input("\nEnter your choice: ")
+
+    if choice == "1":
+        priority_order = {
+            "High": 1,
+            "Medium": 2,
+            "Low": 3
+        }
+
+        sorted_tasks = sorted(
+            enumerate(tasks, start=1),
+            key=lambda item: priority_order.get(
+                item[1].get("priority", "Medium"), 2
+            )
+        )
+
+    elif choice == "2":
+        sorted_tasks = sorted(
+            enumerate(tasks, start=1),
+            key=lambda item: (
+                item[1].get("deadline", "") == "",
+                item[1].get("deadline", "")
+            )
+        )
+
+    elif choice == "3":
+        sorted_tasks = sorted(
+            enumerate(tasks, start=1),
+            key=lambda item: item[1]["completed"]
+        )
+
+    else:
+        print("Invalid sorting choice.")
+        return
+
+    print("\n========== SORTED TASKS ==========")
+
+    for i, task in sorted_tasks:
+        status = "Completed" if task["completed"] else "Pending"
+        deadline = task.get("deadline", "") or "No deadline"
+        priority = task.get("priority", "Medium")
+
+        print(
+            f"{i}. {task['name']} - {status} "
+            f"- Deadline: {deadline} "
+            f"- Priority: {priority}"
+        )
+
+    print("=================================")
+
+
 def main():
     tasks = load_tasks()
 
@@ -374,6 +437,7 @@ def main():
                     if 1 <= task_number <= len(tasks):
                         deleted_task = tasks.pop(task_number - 1)
                         save_tasks(tasks)
+
                         print(
                             f"Task '{deleted_task['name']}' "
                             "deleted successfully!"
@@ -399,6 +463,9 @@ def main():
 
         elif choice == "9":
             filter_tasks(tasks)
+
+        elif choice == "10":
+            sort_tasks(tasks)
 
         else:
             print("Invalid choice. Please try again.")
