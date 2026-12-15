@@ -18,6 +18,74 @@ def save_tasks(tasks):
         json.dump(tasks, file, indent=4)
 
 
+def check_deadline_reminders(tasks):
+    today = datetime.now().date()
+    overdue_tasks = []
+    upcoming_tasks = []
+
+    for i, task in enumerate(tasks, start=1):
+        if task["completed"]:
+            continue
+
+        deadline = task.get("deadline", "")
+
+        if not deadline:
+            continue
+
+        try:
+            deadline_date = datetime.strptime(
+                deadline, "%Y-%m-%d"
+            ).date()
+        except ValueError:
+            continue
+
+        days_left = (deadline_date - today).days
+
+        if days_left < 0:
+            overdue_tasks.append((i, task))
+        elif days_left <= 3:
+            upcoming_tasks.append((i, task))
+
+    print("\n========== TASK REMINDERS ==========")
+
+    if overdue_tasks:
+        print("\nOVERDUE TASKS:")
+
+        for i, task in overdue_tasks:
+            print(
+                f"{i}. {task['name']} "
+                f"- Deadline: {task['deadline']} "
+                f"- Priority: {task.get('priority', 'Medium')}"
+            )
+    else:
+        print("\nNo overdue tasks.")
+
+    if upcoming_tasks:
+        print("\nUPCOMING TASKS:")
+
+        for i, task in upcoming_tasks:
+            deadline_date = datetime.strptime(
+                task["deadline"], "%Y-%m-%d"
+            ).date()
+
+            days_left = (deadline_date - today).days
+
+            if days_left == 0:
+                reminder = "Due today!"
+            else:
+                reminder = f"Due in {days_left} day(s)"
+
+            print(
+                f"{i}. {task['name']} "
+                f"- Deadline: {task['deadline']} "
+                f"- {reminder}"
+            )
+    else:
+        print("\nNo upcoming deadlines within 3 days.")
+
+    print("====================================")
+
+
 def get_deadline():
     while True:
         deadline = input(
@@ -361,6 +429,9 @@ def sort_tasks(tasks):
 
 def main():
     tasks = load_tasks()
+
+    # Display deadline reminders when the program starts.
+    check_deadline_reminders(tasks)
 
     while True:
         show_menu()
