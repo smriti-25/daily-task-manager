@@ -5,6 +5,8 @@ from datetime import datetime
 
 FILE_NAME = "tasks.json"
 
+CATEGORIES = ["College", "Personal", "Work", "Projects", "Other"]
+
 
 def load_tasks():
     if os.path.exists(FILE_NAME):
@@ -16,6 +18,21 @@ def load_tasks():
 def save_tasks(tasks):
     with open(FILE_NAME, "w") as file:
         json.dump(tasks, file, indent=4)
+
+
+def get_category():
+    while True:
+        print("\nSelect Task Category:")
+
+        for i, category in enumerate(CATEGORIES, start=1):
+            print(f"{i}. {category}")
+
+        choice = input("Enter category choice: ")
+
+        if choice.isdigit() and 1 <= int(choice) <= len(CATEGORIES):
+            return CATEGORIES[int(choice) - 1]
+
+        print("Invalid choice. Please select a valid category.")
 
 
 def check_deadline_reminders(tasks):
@@ -33,9 +50,7 @@ def check_deadline_reminders(tasks):
             continue
 
         try:
-            deadline_date = datetime.strptime(
-                deadline, "%Y-%m-%d"
-            ).date()
+            deadline_date = datetime.strptime(deadline, "%Y-%m-%d").date()
         except ValueError:
             continue
 
@@ -55,7 +70,8 @@ def check_deadline_reminders(tasks):
             print(
                 f"{i}. {task['name']} "
                 f"- Deadline: {task['deadline']} "
-                f"- Priority: {task.get('priority', 'Medium')}"
+                f"- Priority: {task.get('priority', 'Medium')} "
+                f"- Category: {task.get('category', 'Other')}"
             )
     else:
         print("\nNo overdue tasks.")
@@ -78,7 +94,8 @@ def check_deadline_reminders(tasks):
             print(
                 f"{i}. {task['name']} "
                 f"- Deadline: {task['deadline']} "
-                f"- {reminder}"
+                f"- {reminder} "
+                f"- Category: {task.get('category', 'Other')}"
             )
     else:
         print("\nNo upcoming deadlines within 3 days.")
@@ -193,11 +210,16 @@ def edit_task(tasks):
                     print("Invalid date. Keeping the previous deadline.")
 
             print(f"Current priority: {task.get('priority', 'Medium')}")
-            print("Update priority? (y/n)")
-            update_priority = input("Enter choice: ").lower()
+            update_priority = input("Update priority? (y/n): ").lower()
 
             if update_priority == "y":
                 task["priority"] = get_priority()
+
+            print(f"Current category: {task.get('category', 'Other')}")
+            update_category = input("Update category? (y/n): ").lower()
+
+            if update_category == "y":
+                task["category"] = get_category()
 
             save_tasks(tasks)
             print("Task updated successfully!")
@@ -234,11 +256,13 @@ def search_tasks(tasks):
             status = "Completed" if task["completed"] else "Pending"
             deadline = task.get("deadline", "") or "No deadline"
             priority = task.get("priority", "Medium")
+            category = task.get("category", "Other")
 
             print(
                 f"{i}. {task['name']} - {status} "
                 f"- Deadline: {deadline} "
-                f"- Priority: {priority}"
+                f"- Priority: {priority} "
+                f"- Category: {category}"
             )
 
         print("====================================")
@@ -257,6 +281,7 @@ def filter_tasks(tasks):
     print("1. Filter by Status")
     print("2. Filter by Priority")
     print("3. Filter by Deadline")
+    print("4. Filter by Category")
 
     choice = input("Choose filter type: ")
 
@@ -341,6 +366,17 @@ def filter_tasks(tasks):
             print("Invalid deadline choice.")
             return
 
+    elif choice == "4":
+        selected_category = get_category()
+
+        filtered_tasks = [
+            (i, task)
+            for i, task in enumerate(tasks, start=1)
+            if task.get("category", "Other") == selected_category
+        ]
+
+        filter_name = f"{selected_category} Category Tasks"
+
     else:
         print("Invalid filter choice.")
         return
@@ -352,11 +388,13 @@ def filter_tasks(tasks):
             status = "Completed" if task["completed"] else "Pending"
             deadline = task.get("deadline", "") or "No deadline"
             priority = task.get("priority", "Medium")
+            category = task.get("category", "Other")
 
             print(
                 f"{i}. {task['name']} - {status} "
                 f"- Deadline: {deadline} "
-                f"- Priority: {priority}"
+                f"- Priority: {priority} "
+                f"- Category: {category}"
             )
 
         print("====================================")
@@ -417,11 +455,13 @@ def sort_tasks(tasks):
         status = "Completed" if task["completed"] else "Pending"
         deadline = task.get("deadline", "") or "No deadline"
         priority = task.get("priority", "Medium")
+        category = task.get("category", "Other")
 
         print(
             f"{i}. {task['name']} - {status} "
             f"- Deadline: {deadline} "
-            f"- Priority: {priority}"
+            f"- Priority: {priority} "
+            f"- Category: {category}"
         )
 
     print("=================================")
@@ -441,12 +481,14 @@ def main():
             task_name = input("Enter your task: ")
             deadline = get_deadline()
             priority = get_priority()
+            category = get_category()
 
             tasks.append({
                 "name": task_name,
                 "completed": False,
                 "deadline": deadline,
-                "priority": priority
+                "priority": priority,
+                "category": category
             })
 
             save_tasks(tasks)
@@ -464,11 +506,13 @@ def main():
                     )
                     deadline = task.get("deadline", "") or "No deadline"
                     priority = task.get("priority", "Medium")
+                    category = task.get("category", "Other")
 
                     print(
                         f"{i}. {task['name']} - {status} "
                         f"- Deadline: {deadline} "
-                        f"- Priority: {priority}"
+                        f"- Priority: {priority} "
+                        f"- Category: {category}"
                     )
 
         elif choice == "3":
