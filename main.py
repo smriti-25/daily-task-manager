@@ -20,6 +20,43 @@ def save_tasks(tasks):
         json.dump(tasks, file, indent=4)
 
 
+def get_task_progress(task):
+    if "progress" in task:
+        return task["progress"]
+
+    return 100 if task["completed"] else 0
+
+
+def get_task_status(task):
+    progress = get_task_progress(task)
+
+    if progress == 100 or task["completed"]:
+        return "Completed"
+    elif progress > 0:
+        return "In Progress"
+    else:
+        return "Pending"
+
+
+def update_task_progress(task, progress):
+    task["progress"] = progress
+    task["completed"] = (progress == 100)
+
+
+def get_progress():
+    while True:
+        try:
+            progress = int(input("Enter task progress (0-100): "))
+
+            if 0 <= progress <= 100:
+                return progress
+
+            print("Progress must be between 0 and 100.")
+
+        except ValueError:
+            print("Please enter a valid whole number.")
+
+
 def get_category():
     while True:
         print("\nSelect Task Category:")
@@ -41,7 +78,7 @@ def check_deadline_reminders(tasks):
     upcoming_tasks = []
 
     for i, task in enumerate(tasks, start=1):
-        if task["completed"]:
+        if get_task_status(task) == "Completed":
             continue
 
         deadline = task.get("deadline", "")
@@ -71,7 +108,8 @@ def check_deadline_reminders(tasks):
                 f"{i}. {task['name']} "
                 f"- Deadline: {task['deadline']} "
                 f"- Priority: {task.get('priority', 'Medium')} "
-                f"- Category: {task.get('category', 'Other')}"
+                f"- Category: {task.get('category', 'Other')} "
+                f"- Progress: {get_task_progress(task)}%"
             )
     else:
         print("\nNo overdue tasks.")
@@ -95,7 +133,7 @@ def check_deadline_reminders(tasks):
                 f"{i}. {task['name']} "
                 f"- Deadline: {task['deadline']} "
                 f"- {reminder} "
-                f"- Category: {task.get('category', 'Other')}"
+                f"- Progress: {get_task_progress(task)}%"
             )
     else:
         print("\nNo upcoming deadlines within 3 days.")
@@ -156,19 +194,27 @@ def show_menu():
 
 def show_statistics(tasks):
     total_tasks = len(tasks)
-    completed_tasks = sum(1 for task in tasks if task["completed"])
-    pending_tasks = total_tasks - completed_tasks
+    completed_tasks = sum(
+        1 for task in tasks if get_task_status(task) == "Completed"
+    )
+    pending_tasks = sum(
+        1 for task in tasks if get_task_status(task) == "Pending"
+    )
+    in_progress_tasks = sum(
+        1 for task in tasks if get_task_status(task) == "In Progress"
+    )
 
-    percentage = (
-        completed_tasks / total_tasks * 100
+    average_progress = (
+        sum(get_task_progress(task) for task in tasks) / total_tasks
         if total_tasks > 0 else 0
     )
 
     print("\n========== TASK STATISTICS ==========")
     print(f"Total Tasks: {total_tasks}")
     print(f"Completed Tasks: {completed_tasks}")
+    print(f"In Progress Tasks: {in_progress_tasks}")
     print(f"Pending Tasks: {pending_tasks}")
-    print(f"Completion Percentage: {percentage:.2f}%")
+    print(f"Overall Average Progress: {average_progress:.2f}%")
     print("=====================================")
 
 
@@ -221,6 +267,14 @@ def edit_task(tasks):
             if update_category == "y":
                 task["category"] = get_category()
 
+            current_progress = get_task_progress(task)
+            print(f"Current progress: {current_progress}%")
+            update_progress = input("Update progress? (y/n): ").lower()
+
+            if update_progress == "y":
+                new_progress = get_progress()
+                update_task_progress(task, new_progress)
+
             save_tasks(tasks)
             print("Task updated successfully!")
 
@@ -253,16 +307,18 @@ def search_tasks(tasks):
         print("\n========== SEARCH RESULTS ==========")
 
         for i, task in found_tasks:
-            status = "Completed" if task["completed"] else "Pending"
+            status = get_task_status(task)
             deadline = task.get("deadline", "") or "No deadline"
             priority = task.get("priority", "Medium")
             category = task.get("category", "Other")
+            progress = get_task_progress(task)
 
             print(
                 f"{i}. {task['name']} - {status} "
                 f"- Deadline: {deadline} "
                 f"- Priority: {priority} "
-                f"- Category: {category}"
+                f"- Category: {category} "
+                f"- Progress: {progress}%"
             )
 
         print("====================================")
@@ -297,7 +353,7 @@ def filter_tasks(tasks):
             filtered_tasks = [
                 (i, task)
                 for i, task in enumerate(tasks, start=1)
-                if not task["completed"]
+                if get_task_status(task) == "Pending"
             ]
             filter_name = "Pending Tasks"
 
@@ -305,7 +361,7 @@ def filter_tasks(tasks):
             filtered_tasks = [
                 (i, task)
                 for i, task in enumerate(tasks, start=1)
-                if task["completed"]
+                if get_task_status(task) == "Completed"
             ]
             filter_name = "Completed Tasks"
 
@@ -385,16 +441,18 @@ def filter_tasks(tasks):
         print(f"\n========== {filter_name.upper()} ==========")
 
         for i, task in filtered_tasks:
-            status = "Completed" if task["completed"] else "Pending"
+            status = get_task_status(task)
             deadline = task.get("deadline", "") or "No deadline"
             priority = task.get("priority", "Medium")
             category = task.get("category", "Other")
+            progress = get_task_progress(task)
 
             print(
                 f"{i}. {task['name']} - {status} "
                 f"- Deadline: {deadline} "
                 f"- Priority: {priority} "
-                f"- Category: {category}"
+                f"- Category: {category} "
+                f"- Progress: {progress}%"
             )
 
         print("====================================")
@@ -442,7 +500,7 @@ def sort_tasks(tasks):
     elif choice == "3":
         sorted_tasks = sorted(
             enumerate(tasks, start=1),
-            key=lambda item: item[1]["completed"]
+            key=lambda item: get_task_status(item[1]) == "Completed"
         )
 
     else:
@@ -452,16 +510,18 @@ def sort_tasks(tasks):
     print("\n========== SORTED TASKS ==========")
 
     for i, task in sorted_tasks:
-        status = "Completed" if task["completed"] else "Pending"
+        status = get_task_status(task)
         deadline = task.get("deadline", "") or "No deadline"
         priority = task.get("priority", "Medium")
         category = task.get("category", "Other")
+        progress = get_task_progress(task)
 
         print(
             f"{i}. {task['name']} - {status} "
             f"- Deadline: {deadline} "
             f"- Priority: {priority} "
-            f"- Category: {category}"
+            f"- Category: {category} "
+            f"- Progress: {progress}%"
         )
 
     print("=================================")
@@ -482,14 +542,19 @@ def main():
             deadline = get_deadline()
             priority = get_priority()
             category = get_category()
+            progress = get_progress()
 
-            tasks.append({
+            new_task = {
                 "name": task_name,
                 "completed": False,
                 "deadline": deadline,
                 "priority": priority,
-                "category": category
-            })
+                "category": category,
+                "progress": 0
+            }
+
+            update_task_progress(new_task, progress)
+            tasks.append(new_task)
 
             save_tasks(tasks)
             print("Task added successfully!")
@@ -501,18 +566,18 @@ def main():
                 print("\nYour Tasks:")
 
                 for i, task in enumerate(tasks, start=1):
-                    status = (
-                        "Completed" if task["completed"] else "Pending"
-                    )
+                    status = get_task_status(task)
                     deadline = task.get("deadline", "") or "No deadline"
                     priority = task.get("priority", "Medium")
                     category = task.get("category", "Other")
+                    progress = get_task_progress(task)
 
                     print(
                         f"{i}. {task['name']} - {status} "
                         f"- Deadline: {deadline} "
                         f"- Priority: {priority} "
-                        f"- Category: {category}"
+                        f"- Category: {category} "
+                        f"- Progress: {progress}%"
                     )
 
         elif choice == "3":
@@ -520,7 +585,10 @@ def main():
                 print("No tasks available.")
             else:
                 for i, task in enumerate(tasks, start=1):
-                    print(f"{i}. {task['name']}")
+                    print(
+                        f"{i}. {task['name']} "
+                        f"- Progress: {get_task_progress(task)}%"
+                    )
 
                 try:
                     task_number = int(
@@ -528,9 +596,11 @@ def main():
                     )
 
                     if 1 <= task_number <= len(tasks):
-                        tasks[task_number - 1]["completed"] = True
+                        update_task_progress(
+                            tasks[task_number - 1], 100
+                        )
                         save_tasks(tasks)
-                        print("Task marked as completed!")
+                        print("Task marked as completed! Progress: 100%")
                     else:
                         print("Invalid task number.")
 
