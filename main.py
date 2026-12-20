@@ -23,7 +23,6 @@ def save_tasks(tasks):
 def get_task_progress(task):
     if "progress" in task:
         return task["progress"]
-
     return 100 if task["completed"] else 0
 
 
@@ -34,8 +33,7 @@ def get_task_status(task):
         return "Completed"
     elif progress > 0:
         return "In Progress"
-    else:
-        return "Pending"
+    return "Pending"
 
 
 def update_task_progress(task, progress):
@@ -70,6 +68,14 @@ def get_category():
             return CATEGORIES[int(choice) - 1]
 
         print("Invalid choice. Please select a valid category.")
+
+
+# NEW FEATURE: Display task description when available.
+def display_task_description(task):
+    description = task.get("description", "")
+
+    if description:
+        print(f"   Description: {description}")
 
 
 def check_deadline_reminders(tasks):
@@ -267,6 +273,22 @@ def edit_task(tasks):
             if update_category == "y":
                 task["category"] = get_category()
 
+            # NEW FEATURE: Edit task description.
+            current_description = task.get("description", "")
+            print(
+                f"Current description: "
+                f"{current_description or 'No description'}"
+            )
+
+            update_description = input(
+                "Update description? (y/n): "
+            ).lower()
+
+            if update_description == "y":
+                task["description"] = input(
+                    "Enter new task description: "
+                ).strip()
+
             current_progress = get_task_progress(task)
             print(f"Current progress: {current_progress}%")
             update_progress = input("Update progress? (y/n): ").lower()
@@ -320,6 +342,7 @@ def search_tasks(tasks):
                 f"- Category: {category} "
                 f"- Progress: {progress}%"
             )
+            display_task_description(task)
 
         print("====================================")
         print(f"Total matching tasks: {len(found_tasks)}")
@@ -454,6 +477,7 @@ def filter_tasks(tasks):
                 f"- Category: {category} "
                 f"- Progress: {progress}%"
             )
+            display_task_description(task)
 
         print("====================================")
         print(f"Total matching tasks: {len(filtered_tasks)}")
@@ -523,6 +547,7 @@ def sort_tasks(tasks):
             f"- Category: {category} "
             f"- Progress: {progress}%"
         )
+        display_task_description(task)
 
     print("=================================")
 
@@ -544,13 +569,19 @@ def main():
             category = get_category()
             progress = get_progress()
 
+            # NEW FEATURE: Ask for an optional task description.
+            description = input(
+                "Enter task description (optional): "
+            ).strip()
+
             new_task = {
                 "name": task_name,
                 "completed": False,
                 "deadline": deadline,
                 "priority": priority,
                 "category": category,
-                "progress": 0
+                "progress": 0,
+                "description": description
             }
 
             update_task_progress(new_task, progress)
@@ -579,6 +610,7 @@ def main():
                         f"- Category: {category} "
                         f"- Progress: {progress}%"
                     )
+                    display_task_description(task)
 
         elif choice == "3":
             if not tasks:
